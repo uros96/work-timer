@@ -125,10 +125,10 @@ describe('compute', () => {
   it('reads a real WTIS day pasted from the table', () => {
     const now = new Date(2026, 11, 24, 20, 0, 0);
     const log = [
-      'Entry\tPC Glavni ulaz (N.F. 23a)\t2026-12-24 09:46:21\tYes\tYes',
-      'Exit\tPC Glavni ulaz (N.F. 23a)\t2026-12-24 13:17:40\tYes\tYes',
-      'Entry\tPC Glavni ulaz (N.F. 23a)\t2026-12-24 13:24:27\tYes\tYes',
-      'Exit\tPC Glavni ulaz (N.F. 23a)\t2026-12-24 19:05:29\tYes\tYes',
+      'Entry\tMain entrance (A 1)\t2026-12-24 09:46:21\tYes\tYes',
+      'Exit\tMain entrance (A 1)\t2026-12-24 13:17:40\tYes\tYes',
+      'Entry\tMain entrance (A 1)\t2026-12-24 13:24:27\tYes\tYes',
+      'Exit\tMain entrance (A 1)\t2026-12-24 19:05:29\tYes\tYes',
     ].join('\n');
     const r = compute(log, now);
     expect(r.warnings).toEqual([]);

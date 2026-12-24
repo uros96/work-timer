@@ -19,8 +19,8 @@ npm run build    # static site in dist/
 Copy the WTIS table and paste it anywhere on the page. It replaces the previous log. Each row has five columns: type, location, time, processed, valid.
 
 ```
-Entry   PC Glavni ulaz (N.F. 23a)   2026-12-24 09:46:21   Yes   Yes
-Exit    PC Glavni ulaz (N.F. 23a)   2026-12-24 13:17:40   Yes   Yes
+Entry   Main entrance (A 1)   2026-12-24 09:46:21   Yes   Yes
+Exit    Main entrance (A 1)   2026-12-24 13:17:40   Yes   Yes
 ```
 
 You can also type short rows by hand: `Entry`, a location and a time, separated by a tab or two spaces. The time is `YYYY-MM-DD HH:MM[:SS]`, or just `HH:MM[:SS]` for today.
