@@ -1,6 +1,5 @@
 import { mount } from 'svelte';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/geologica';
 import './app.css';
 import App from './App.svelte';
 

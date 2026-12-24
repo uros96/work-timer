@@ -44,6 +44,9 @@ export function parseRows(raw: string, today: Date = new Date()): { rows: Row[];
   for (const line of raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
     const parts = line.split(/\t+| {2,}/);
     const type = (parts[0] ?? '').trim();
+    // The table header, when it was copied along with the rows.
+    if (/^type$/i.test(type)) continue;
+
     const date = parseTimestamp(parts[2] ?? parts[1], today);
 
     if (!type || !date) {

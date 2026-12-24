@@ -136,6 +136,12 @@ describe('compute', () => {
     expect(r.totalBreakMs).toBe(407_000);
   });
 
+  it('ignores a copied table header', () => {
+    const r = compute('Type\tLocation\tTime\tProcessed?\tValid?\nEntry\tHQ\t09:00', new Date(2024, 4, 6, 10, 0, 0));
+    expect(r.warnings).toEqual([]);
+    expect(r.intervals).toHaveLength(1);
+  });
+
   it('treats an Entry that is still processing as a running interval', () => {
     const now = new Date(2024, 4, 6, 10, 0, 0);
     const r = compute('Entry\tHQ\t2024-05-06 09:00:00\tProcessing\tYes', now);
