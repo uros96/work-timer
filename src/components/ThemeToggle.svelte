@@ -15,7 +15,7 @@
   function toggle() {
     chosen = other;
     localStorage.setItem(KEY, chosen);
-    document.documentElement.style.colorScheme = chosen;
+    document.documentElement.dataset.theme = chosen;
   }
 </script>
 

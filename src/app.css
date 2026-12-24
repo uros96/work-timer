@@ -22,6 +22,11 @@
   --dial: clamp(17rem, min(100vw - 2.5rem, (100svh - 27rem) * 2), 52rem);
 }
 
+/* The chosen theme. These must be CSS rules, not an inline style: the build compiles
+   light-dark() into variables that it sets wherever color-scheme is declared. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
 * { box-sizing: border-box; }
 
 body {
