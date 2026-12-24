@@ -16,7 +16,7 @@ npm run build    # static site in dist/
 
 ## Log format
 
-Paste the WTIS table as it is. Each row has five columns: type, location, time, processed, valid.
+Copy the WTIS table and paste it anywhere on the page. It replaces the previous log. Each row has five columns: type, location, time, processed, valid.
 
 ```
 Entry   PC Glavni ulaz (N.F. 23a)   2026-12-24 09:46:21   Yes   Yes
@@ -38,8 +38,12 @@ You can also type short rows by hand: `Entry`, a location and a time, separated 
 ## Layout
 
 ```
-src/lib/         parser, metrics and formatting, with tests
-src/components/  Hero, DayTrack, Stats, Intervals, LogInput
-src/App.svelte   state, localStorage and the one-second clock
-src/app.css      styles
+src/lib/         parser, metrics, arc layout and formatting, with tests
+src/components/  Sky (the arc and sun), Readout, Notify, Intervals, LogInput
+src/App.svelte   state, localStorage, notifications and the one-second clock
+src/app.css      color tokens and base styles
 ```
+
+## Deploy
+
+Every push to `main` tests, builds and publishes the site with `.github/workflows/deploy.yml`. This needs **Settings → Pages → Source** set to **GitHub Actions**. With "Deploy from a branch", GitHub publishes the unbuilt source and the page stays blank.

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { compute } from './lib/metrics';
-  import { span } from './lib/format';
+  import { layoutDay } from './lib/day';
+  import { clock, span } from './lib/format';
   import { currentPermission, notifyDone, requestPermission, type Permission } from './lib/notify';
-  import Hero from './components/Hero.svelte';
+  import Sky from './components/Sky.svelte';
+  import Readout from './components/Readout.svelte';
   import Notify from './components/Notify.svelte';
-  import DayTrack from './components/DayTrack.svelte';
-  import Stats from './components/Stats.svelte';
   import Intervals from './components/Intervals.svelte';
   import LogInput from './components/LogInput.svelte';
 
@@ -19,6 +19,7 @@
   let notifyOn = $state(localStorage.getItem(NOTIFY_KEY) === '1' && initialPermission === 'granted');
 
   const result = $derived(compute(log, now));
+  const day = $derived(layoutDay(result));
   const done = $derived(result.intervals.length > 0 && result.remainMs <= 0);
 
   async function toggleNotify() {
@@ -58,11 +59,44 @@
   });
 </script>
 
-<main class="page">
-  <Hero {result} />
-  <Notify enabled={notifyOn} {permission} ontoggle={toggleNotify} />
-  <DayTrack {result} {now} />
-  <Stats {result} />
-  <Intervals {result} {now} />
-  <LogInput bind:value={log} />
+<Sky {day} {done}>
+  {#snippet bar()}
+    <h1>Work timer</h1>
+    <Notify enabled={notifyOn} {permission} ontoggle={toggleNotify} />
+  {/snippet}
+  <Readout {result} />
+</Sky>
+
+<main>
+  <div class="ends">
+    {#if day}
+      <span>{clock(day.start)}</span>
+      <span>{day.end ? clock(day.end) : ''}</span>
+    {/if}
+  </div>
+  <div class="columns">
+    <Intervals {result} {now} />
+    <LogInput bind:value={log} />
+  </div>
 </main>
+
+<style>
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    width: var(--dial);
+    min-height: 1.6rem;
+    margin: 0.75rem auto 0;
+    padding-inline: 1.5%;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 3rem 4rem;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2.5rem var(--gutter) 4rem;
+  }
+</style>

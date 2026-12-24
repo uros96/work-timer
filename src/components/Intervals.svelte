@@ -1,30 +1,59 @@
 <script lang="ts">
   import type { Metrics } from '../lib/metrics';
-  import { dateTime, hhmmss } from '../lib/format';
+  import { dateTime, hhmmss, span } from '../lib/format';
 
   let { result, now }: { result: Metrics; now: Date } = $props();
+
+  const rows = $derived(
+    result.intervals.map((iv, i) => {
+      const next = result.intervals[i + 1];
+      return {
+        ...iv,
+        worked: Math.max(0, iv.end.getTime() - iv.start.getTime()),
+        pause: next ? next.start.getTime() - iv.end.getTime() : 0,
+      };
+    }),
+  );
 </script>
 
-<section class="intervals">
-  <h2>Intervals</h2>
-  <table>
-    <thead>
-      <tr><th>In</th><th>Out</th><th class="num">Duration</th><th></th></tr>
-    </thead>
-    <tbody>
-      {#each result.intervals as iv}
-        <tr>
-          <td>{dateTime(iv.start, now)}</td>
-          <td>{iv.open ? 'now' : dateTime(iv.end, now)}</td>
-          <td class="num">{hhmmss(Math.max(0, iv.end.getTime() - iv.start.getTime()))}</td>
-          <td class={["status", iv.open && "is-open"]}>{iv.open ? 'Running' : ''}</td>
-        </tr>
-      {:else}
-        <tr><td colspan="4" class="empty">Nothing to show yet.</td></tr>
-      {/each}
-    </tbody>
-  </table>
-  {#if result.warnings.length}
-    <p class="notes">{result.warnings.join(' ')}</p>
+<section>
+  <h2>Your day</h2>
+  <dl>
+    <div><dt>Worked</dt><dd>{hhmmss(result.totalWorkMs)}</dd></div>
+    <div><dt>Break</dt><dd>{hhmmss(result.totalBreakMs)}</dd></div>
+    <div><dt>Target</dt><dd>{span(result.targetMs)}</dd></div>
+  </dl>
+
+  {#if rows.length}
+    <table>
+      <thead><tr><th>In</th><th>Out</th><th>Duration</th></tr></thead>
+      <tbody>
+        {#each rows as row}
+          <tr>
+            <td>{dateTime(row.start, now)}</td>
+            <td>{row.open ? 'Still in' : dateTime(row.end, now)}</td>
+            <td>{hhmmss(row.worked)}</td>
+          </tr>
+          {#if row.pause > 0}
+            <tr class="pause"><td colspan="2">Break</td><td>{hhmmss(row.pause)}</td></tr>
+          {/if}
+        {/each}
+      </tbody>
+    </table>
   {/if}
+  {#each result.warnings as warning}
+    <p class="warning">{warning}</p>
+  {/each}
 </section>
+
+<style>
+  dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin: 0 0 1.75rem; }
+  dt { color: var(--muted); font-size: 0.9rem; }
+  dd { margin: 0; font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  th, td { padding: 0.55rem 0; text-align: left; }
+  th:last-child, td:last-child { text-align: right; }
+  .pause td { color: var(--muted); border-block: 1px dashed var(--line); font-size: 0.9rem; }
+  .warning { margin: 0.75rem 0 0; color: var(--warn); font-size: 0.9rem; }
+</style>
