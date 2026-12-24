@@ -32,7 +32,13 @@
 <svelte:window {onpaste} />
 
 <section>
-  <h2><label for="log">Entry and exit log</label></h2>
+  <header>
+    <h2><label for="log">Entry and exit log</label></h2>
+    <div class="actions">
+      <button type="button" class="primary" onclick={pasteFromClipboard}>Paste log</button>
+      {#if value}<button type="button" onclick={() => ((value = ''), (message = ''))}>Clear</button>{/if}
+    </div>
+  </header>
   <textarea
     id="log"
     bind:value
@@ -41,10 +47,6 @@
     wrap="off"
     placeholder="Entry  Main door  09:00"
   ></textarea>
-  <div class="actions">
-    <button type="button" class="primary" onclick={pasteFromClipboard}>Paste log</button>
-    {#if value}<button type="button" onclick={() => ((value = ''), (message = ''))}>Clear</button>{/if}
-  </div>
   <p role="status">{message}</p>
   <p class="hint">
     A new paste replaces the old log. Typing works too: Entry or Exit, a location and a time, separated by a tab or two
@@ -56,7 +58,7 @@
   textarea {
     display: block;
     width: 100%;
-    height: 11rem;
+    height: 8rem;
     padding: 0.9rem 1rem;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
@@ -65,9 +67,11 @@
     font: 0.85rem/1.7 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
     resize: vertical;
   }
-  .actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+  h2 { margin: 0; }
+  .actions { display: flex; flex-direction: row-reverse; gap: 0.25rem; }
   button {
-    padding: 0.6rem 1.1rem;
+    padding: 0.5rem 1rem;
     border: 0;
     border-radius: 0.6rem;
     background: none;

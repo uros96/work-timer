@@ -6,6 +6,7 @@
   import Sky from './components/Sky.svelte';
   import Readout from './components/Readout.svelte';
   import Notify from './components/Notify.svelte';
+  import ThemeToggle from './components/ThemeToggle.svelte';
   import Intervals from './components/Intervals.svelte';
   import LogInput from './components/LogInput.svelte';
 
@@ -62,7 +63,10 @@
 <Sky {day} {done}>
   {#snippet bar()}
     <h1>Work timer</h1>
-    <Notify enabled={notifyOn} {permission} ontoggle={toggleNotify} />
+    <div class="controls">
+      <Notify enabled={notifyOn} {permission} ontoggle={toggleNotify} />
+      <ThemeToggle />
+    </div>
   {/snippet}
   <Readout {result} />
 </Sky>
@@ -75,18 +79,19 @@
     {/if}
   </div>
   <div class="columns">
-    <Intervals {result} {now} />
     <LogInput bind:value={log} />
+    <Intervals {result} {now} />
   </div>
 </main>
 
 <style>
+  .controls { display: flex; align-items: center; gap: 1rem; }
   .ends {
     display: flex;
     justify-content: space-between;
     width: var(--dial);
     min-height: 1.6rem;
-    margin: 0.75rem auto 0;
+    margin: 0.5rem auto 0;
     padding-inline: 1.5%;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
@@ -94,9 +99,9 @@
   .columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: 3rem 4rem;
+    gap: 2.5rem 4rem;
     max-width: 68rem;
     margin: 0 auto;
-    padding: 2.5rem var(--gutter) 4rem;
+    padding: 1.25rem var(--gutter) 2rem;
   }
 </style>

@@ -18,7 +18,8 @@
   --sky-dusk: linear-gradient(#171a48, #4b3585 65%, #a5457f 92%, #d9607a);
 
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --dial: clamp(18rem, min(100vw - 2.5rem, (100svh - 13rem) * 2), 64rem);
+  /* Sized so the log and its Paste button fit on the first screen, below the sky. */
+  --dial: clamp(17rem, min(100vw - 2.5rem, (100svh - 27rem) * 2), 52rem);
 }
 
 * { box-sizing: border-box; }

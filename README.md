@@ -39,7 +39,7 @@ You can also type short rows by hand: `Entry`, a location and a time, separated 
 
 ```
 src/lib/         parser, metrics, arc layout and formatting, with tests
-src/components/  Sky (the arc and sun), Readout, Notify, Intervals, LogInput
+src/components/  Sky (the arc and sun), Readout, Notify, ThemeToggle, Intervals, LogInput
 src/App.svelte   state, localStorage, notifications and the one-second clock
 src/app.css      color tokens and base styles
 ```

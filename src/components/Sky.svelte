@@ -64,7 +64,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 2.5rem;
+    gap: 1.5rem;
     color: var(--sky-ink);
     background: var(--sky-morning);
     transition: color 1.2s;
@@ -83,7 +83,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1.5rem;
-    padding: 1.25rem var(--gutter) 0;
+    padding: 0.75rem var(--gutter) 0;
   }
 
   .dial {
