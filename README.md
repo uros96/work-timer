@@ -16,7 +16,7 @@ npm run build    # static site in dist/
 
 ## Log format
 
-Copy the WTIS table and paste it anywhere on the page. It replaces the previous log. Each row has five columns: type, location, time, processed, valid.
+With the companion browser extension installed, **Import from WTIS** fills in today's log. Without it, copy the WTIS table and paste it anywhere on the page. It replaces the previous log. Each row has five columns: type, location, time, processed, valid.
 
 ```
 Entry   Main entrance (A 1)   2026-12-24 09:46:21   Yes   Yes

@@ -1,8 +1,30 @@
 <script lang="ts">
   import { parseRows } from '../lib/parser';
+  import { connectWtis, requestImport } from '../lib/wtis';
 
   let { value = $bindable() }: { value: string } = $props();
   let message = $state('');
+
+  // The import button only shows when the browser extension is installed.
+  let canImport = $state(false);
+  let importing = $state(false);
+
+  $effect(() =>
+    connectWtis({
+      ready: () => (canImport = true),
+      result: ({ log, error }) => {
+        importing = false;
+        if (log) replaceLog(log);
+        else message = error ?? 'The import did not return a log.';
+      },
+    }),
+  );
+
+  function importLog() {
+    importing = true;
+    message = '';
+    requestImport();
+  }
 
   function replaceLog(text: string) {
     if (!parseRows(text).rows.length) {
@@ -35,7 +57,12 @@
   <header>
     <h2><label for="log">Entry and exit log</label></h2>
     <div class="actions">
-      <button type="button" class="primary" onclick={pasteFromClipboard}>Paste log</button>
+      {#if canImport}
+        <button type="button" class="primary" disabled={importing} onclick={importLog}>
+          {importing ? 'Importing…' : 'Import from WTIS'}
+        </button>
+      {/if}
+      <button type="button" class={{ primary: !canImport }} onclick={pasteFromClipboard}>Paste log</button>
       {#if value}<button type="button" onclick={() => ((value = ''), (message = ''))}>Clear</button>{/if}
     </div>
   </header>
@@ -81,6 +108,7 @@
     cursor: pointer;
   }
   button:hover { background: var(--line); }
+  button:disabled { opacity: 0.6; cursor: progress; }
   .primary, .primary:hover { background: var(--ink); color: var(--ground); }
   p { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--warn); }
   p:empty { display: none; }
