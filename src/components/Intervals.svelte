@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { Metrics } from '../lib/metrics';
   import { dateTime, hhmmss, span } from '../lib/format';
+  import Switch from './Switch.svelte';
 
-  let { result, now }: { result: Metrics; now: Date } = $props();
+  let { result, now, ontogglefriday }: { result: Metrics; now: Date; ontogglefriday: () => void } = $props();
 
   const rows = $derived(
     result.intervals.map((iv, i) => {
@@ -17,7 +18,10 @@
 </script>
 
 <section>
-  <h2>Your day</h2>
+  <header>
+    <h2>Your day</h2>
+    <Switch label="Friday mode" title="Count 7.5 hours in the office, breaks not included" checked={result.fridayMode} ontoggle={ontogglefriday} />
+  </header>
   <dl>
     <div><dt>Worked</dt><dd>{hhmmss(result.totalWorkMs)}</dd></div>
     <div><dt>Break</dt><dd>{hhmmss(result.totalBreakMs)}</dd></div>
@@ -47,6 +51,8 @@
 </section>
 
 <style>
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+  h2 { margin: 0; }
   dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin: 0 0 1.75rem; }
   dt { color: var(--muted); font-size: 0.9rem; }
   dd { margin: 0; font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }

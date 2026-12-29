@@ -33,6 +33,7 @@ export interface FridayChoice {
 
 const HOUR = 3_600_000;
 const FULL_DAY_MS = 8 * HOUR;
+/** Friday mode counts only time in the office, so breaks earn no credit. */
 const FRIDAY_MS = 7.5 * HOUR;
 /** Breaks are paid up to this long; anything beyond it has to be made up. */
 const PAID_BREAK_MS = 30 * 60_000;
@@ -95,7 +96,7 @@ export function compute(raw: string, now: Date = new Date(), choice: FridayChoic
   const totalBreakMs = breakMs(intervals);
   const hasBreak = totalBreakMs > 0;
   const fridayMode = choice?.day === latest ? choice.on : day.getDay() === 5;
-  const targetMs = (fridayMode ? FRIDAY_MS : FULL_DAY_MS) - Math.min(totalBreakMs, PAID_BREAK_MS);
+  const targetMs = fridayMode ? FRIDAY_MS : FULL_DAY_MS - Math.min(totalBreakMs, PAID_BREAK_MS);
 
   const remainMs = Math.max(0, targetMs - totalWorkMs);
   const overtimeMs = Math.max(0, totalWorkMs - targetMs);

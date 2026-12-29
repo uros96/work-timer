@@ -6,7 +6,6 @@
   import Sky from './components/Sky.svelte';
   import Readout from './components/Readout.svelte';
   import Notify from './components/Notify.svelte';
-  import Switch from './components/Switch.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
   import Intervals from './components/Intervals.svelte';
   import LogInput from './components/LogInput.svelte';
@@ -82,7 +81,6 @@
   {#snippet bar()}
     <h1>Work timer</h1>
     <div class="controls">
-      <Switch label="Friday mode" title="Count to 7.5 hours instead of 8" checked={result.fridayMode} ontoggle={toggleFriday} />
       <Notify enabled={notifyOn} {permission} ontoggle={toggleNotify} />
       <ThemeToggle />
     </div>
@@ -99,12 +97,12 @@
   </div>
   <div class="columns">
     <LogInput bind:value={log} />
-    <Intervals {result} {now} />
+    <Intervals {result} {now} ontogglefriday={toggleFriday} />
   </div>
 </main>
 
 <style>
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .controls { display: flex; align-items: center; gap: 1rem; }
   .ends {
     display: flex;
     justify-content: space-between;

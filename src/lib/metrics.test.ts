@@ -203,8 +203,10 @@ describe('Friday mode', () => {
     expect(r).toMatchObject({ fridayMode: true, remainMs: 0 });
   });
 
-  it('still counts a paid break', () => {
-    const r = compute('Entry\tHQ\t09:00\nExit\tHQ\t12:00\nEntry\tHQ\t12:30', new Date(2024, 4, 3, 13, 0, 0));
-    expect(r.predictedEnd).toEqual(new Date(2024, 4, 3, 16, 30, 0));
+  it('counts only time in the office, so a break moves the finish later', () => {
+    const leave = (back: string) => compute(`Entry\tHQ\t09:00\nExit\tHQ\t12:00\nEntry\tHQ\t${back}`, new Date(2024, 4, 3, 13, 0, 0));
+    expect(leave('12:10').targetMs).toBe(7.5 * HOUR);
+    expect(leave('12:10').predictedEnd).toEqual(new Date(2024, 4, 3, 16, 40, 0));
+    expect(leave('12:30').predictedEnd).toEqual(new Date(2024, 4, 3, 17, 0, 0));
   });
 });
