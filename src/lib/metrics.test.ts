@@ -77,7 +77,7 @@ describe('compute', () => {
     expect(r.warnings[0]).toMatch(/Exit without a prior Entry/);
     expect(r.intervals).toHaveLength(0);
     expect(r.totalWorkMs).toBe(0);
-    expect(r.targetMs).toBe(28_800_000);
+    expect(r.targetMs).toBe(27_000_000); // 2024-05-03 is a Friday.
   });
 
   it('includes parse warnings for invalid rows', () => {
@@ -177,5 +177,34 @@ describe('compute', () => {
     expect(r.totalWorkMs).toBe(8 * 3_600_000);
     expect(r.totalBreakMs).toBe(0);
     expect(r.warnings).toEqual(['Showing only the latest day. 1 earlier day in the log ignored.']);
+  });
+});
+
+describe('Friday mode', () => {
+  const HOUR = 3_600_000;
+  const thursday = new Date(2024, 4, 2, 10, 0, 0);
+  const friday = new Date(2024, 4, 3, 10, 0, 0);
+  const log = 'Entry\tHQ\t09:00';
+
+  it('is on by default only on Fridays', () => {
+    expect(compute(log, friday)).toMatchObject({ fridayMode: true, targetMs: 7.5 * HOUR });
+    expect(compute(log, thursday)).toMatchObject({ fridayMode: false, targetMs: 8 * HOUR });
+    expect(compute('', friday).fridayMode).toBe(true);
+  });
+
+  it('can be switched by hand for that day only', () => {
+    expect(compute(log, thursday, { day: thursday.toDateString(), on: true }).targetMs).toBe(7.5 * HOUR);
+    expect(compute(log, friday, { day: friday.toDateString(), on: false }).targetMs).toBe(8 * HOUR);
+    expect(compute(log, friday, { day: thursday.toDateString(), on: false }).targetMs).toBe(7.5 * HOUR);
+  });
+
+  it('goes by the day in the log, not by today', () => {
+    const r = compute('Entry\tHQ\t2024-05-03 09:00\nExit\tHQ\t2024-05-03 16:30', new Date(2024, 4, 6, 10, 0, 0));
+    expect(r).toMatchObject({ fridayMode: true, remainMs: 0 });
+  });
+
+  it('still counts a paid break', () => {
+    const r = compute('Entry\tHQ\t09:00\nExit\tHQ\t12:00\nEntry\tHQ\t12:30', new Date(2024, 4, 3, 13, 0, 0));
+    expect(r.predictedEnd).toEqual(new Date(2024, 4, 3, 16, 30, 0));
   });
 });

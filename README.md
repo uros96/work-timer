@@ -31,6 +31,7 @@ You can also type short rows by hand: `Entry`, a location and a time, separated 
 - Rows with `Valid? No` are ignored. `Processing` rows count normally.
 - The gaps between intervals are your breaks.
 - A break is paid up to 30 minutes, so the target is `8h − min(break, 30 min)`. Any break up to 30 minutes gives the same finish time. Each minute beyond that moves it later.
+- **Friday mode** counts from 7.5h instead of 8h. It is on by default on Fridays and off on other days. You can switch it on any day, and your choice lasts for that day only. The day is the one in the log, or today if the log is empty.
 - The finish time is now plus the time left to the target. It only shows while you are inside, because it depends on when you come back.
 - Only the latest day in the log is counted.
 - Odd rows show a warning: a second Entry in a row closes the previous interval at that Entry, and an Exit with no Entry is skipped.
@@ -39,7 +40,7 @@ You can also type short rows by hand: `Entry`, a location and a time, separated 
 
 ```
 src/lib/         parser, metrics, arc layout and formatting, with tests
-src/components/  Sky (the arc and sun), Readout, Notify, ThemeToggle, Intervals, LogInput
+src/components/  Sky (the arc and sun), Readout, Switch, Notify, ThemeToggle, Intervals, LogInput
 src/App.svelte   state, localStorage, notifications and the one-second clock
 src/app.css      color tokens and base styles
 ```

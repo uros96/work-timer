@@ -15,6 +15,9 @@ export interface Metrics {
   totalBreakMs: number;
   hasBreak: boolean;
   targetMs: number;
+  /** The day being counted: the latest one in the log, or today when the log is empty. */
+  day: Date;
+  fridayMode: boolean;
   remainMs: number;
   overtimeMs: number;
   firstEntryTime: Date | null;
@@ -22,7 +25,15 @@ export interface Metrics {
   predictedEnd: Date | null;
 }
 
+/** Friday mode switched by hand. It only applies to the day it was switched on. */
+export interface FridayChoice {
+  day: string;
+  on: boolean;
+}
+
 const HOUR = 3_600_000;
+const FULL_DAY_MS = 8 * HOUR;
+const FRIDAY_MS = 7.5 * HOUR;
 /** Breaks are paid up to this long; anything beyond it has to be made up. */
 const PAID_BREAK_MS = 30 * 60_000;
 
@@ -64,14 +75,15 @@ function breakMs(intervals: Interval[]): number {
   return total;
 }
 
-export function compute(raw: string, now: Date = new Date()): Metrics {
+export function compute(raw: string, now: Date = new Date(), choice: FridayChoice | null = null): Metrics {
   const parsed = parseRows(raw, now);
   const validRows = parsed.rows
     .filter((r) => r.valid)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
   // Only the most recent day counts, so a log with earlier days doesn't turn the night into a break.
-  const latest = validRows.at(-1)?.date.toDateString();
+  const day = validRows.at(-1)?.date ?? now;
+  const latest = day.toDateString();
   const rows = validRows.filter((r) => r.date.toDateString() === latest);
   const skippedDays = new Set(validRows.map((r) => r.date.toDateString())).size - 1;
   if (skippedDays > 0) {
@@ -82,7 +94,8 @@ export function compute(raw: string, now: Date = new Date()): Metrics {
   const totalWorkMs = intervals.reduce((sum, i) => sum + Math.max(0, i.end.getTime() - i.start.getTime()), 0);
   const totalBreakMs = breakMs(intervals);
   const hasBreak = totalBreakMs > 0;
-  const targetMs = 8 * HOUR - Math.min(totalBreakMs, PAID_BREAK_MS);
+  const fridayMode = choice?.day === latest ? choice.on : day.getDay() === 5;
+  const targetMs = (fridayMode ? FRIDAY_MS : FULL_DAY_MS) - Math.min(totalBreakMs, PAID_BREAK_MS);
 
   const remainMs = Math.max(0, targetMs - totalWorkMs);
   const overtimeMs = Math.max(0, totalWorkMs - targetMs);
@@ -97,6 +110,8 @@ export function compute(raw: string, now: Date = new Date()): Metrics {
     totalBreakMs,
     hasBreak,
     targetMs,
+    day,
+    fridayMode,
     remainMs,
     overtimeMs,
     firstEntryTime: intervals[0]?.start ?? null,

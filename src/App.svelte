@@ -1,17 +1,19 @@
 <script lang="ts">
-  import { compute } from './lib/metrics';
+  import { compute, type FridayChoice } from './lib/metrics';
   import { layoutDay } from './lib/day';
   import { clock, span } from './lib/format';
   import { currentPermission, notifyDone, requestPermission, type Permission } from './lib/notify';
   import Sky from './components/Sky.svelte';
   import Readout from './components/Readout.svelte';
   import Notify from './components/Notify.svelte';
+  import Switch from './components/Switch.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
   import Intervals from './components/Intervals.svelte';
   import LogInput from './components/LogInput.svelte';
 
   const LOG_KEY = 'work-timer:log';
   const NOTIFY_KEY = 'work-timer:notify';
+  const FRIDAY_KEY = 'work-timer:friday';
 
   let log = $state(localStorage.getItem(LOG_KEY) ?? '');
   let now = $state(new Date());
@@ -19,7 +21,17 @@
   let permission = $state<Permission>(initialPermission);
   let notifyOn = $state(localStorage.getItem(NOTIFY_KEY) === '1' && initialPermission === 'granted');
 
-  const result = $derived(compute(log, now));
+  function savedFriday(): FridayChoice | null {
+    try {
+      return JSON.parse(localStorage.getItem(FRIDAY_KEY) ?? 'null');
+    } catch {
+      return null;
+    }
+  }
+  // On by default on Fridays. Switching it by hand lasts for that day only.
+  let friday = $state(savedFriday());
+
+  const result = $derived(compute(log, now, friday));
   const day = $derived(layoutDay(result));
   const done = $derived(result.intervals.length > 0 && result.remainMs <= 0);
 
@@ -30,6 +42,12 @@
     }
     permission = await requestPermission();
     notifyOn = permission === 'granted';
+  }
+
+  function toggleFriday() {
+    friday = { day: result.day.toDateString(), on: !result.fridayMode };
+    localStorage.setItem(FRIDAY_KEY, JSON.stringify(friday));
+    wasDone = done; // Reaching the target by flipping the switch is not worth a notification.
   }
 
   $effect(() => {
@@ -64,6 +82,7 @@
   {#snippet bar()}
     <h1>Work timer</h1>
     <div class="controls">
+      <Switch label="Friday mode" title="Count to 7.5 hours instead of 8" checked={result.fridayMode} ontoggle={toggleFriday} />
       <Notify enabled={notifyOn} {permission} ontoggle={toggleNotify} />
       <ThemeToggle />
     </div>
@@ -85,7 +104,7 @@
 </main>
 
 <style>
-  .controls { display: flex; align-items: center; gap: 1rem; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
   .ends {
     display: flex;
     justify-content: space-between;
